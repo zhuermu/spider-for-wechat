@@ -60,7 +60,7 @@ s3:
 # Scheduler settings
 scheduler:
   enabled: true  # Enable scheduled tasks
-  time: "00:00"  # Daily execution time (HH:MM format, 00:00 = midnight)
+  time: "23:00"  # Daily execution time (HH:MM format, 23:00 = 11 PM Beijing time)
 
 # Logging settings
 logging:

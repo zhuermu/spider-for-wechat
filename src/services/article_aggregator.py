@@ -52,8 +52,10 @@ class ArticleAggregator:
             log.warning(f"S3客户端初始化失败: {e}")
             log.warning("将只保存到本地文件")
     
-    def filter_yesterday_articles(self, articles: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        """过滤出前一天（昨天）发布的文章（北京时间）.
+    def filter_today_articles(self, articles: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        """过滤出从前一天晚上11点到当前时间发布的文章（北京时间）.
+        
+        筛选范围：昨天23:00 到 现在
         
         Args:
             articles: 文章列表
@@ -69,11 +71,12 @@ class ArticleAggregator:
         beijing_tz = timezone(timedelta(hours=8))
         now_beijing = datetime.now(beijing_tz)
         
-        # 昨天的日期范围（北京时间）
-        yesterday_start = now_beijing.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=1)
-        yesterday_end = now_beijing.replace(hour=23, minute=59, second=59, microsecond=999999) - timedelta(days=1)
+        # 筛选范围：前一天晚上11点到现在
+        yesterday = now_beijing - timedelta(days=1)
+        filter_start = yesterday.replace(hour=23, minute=0, second=0, microsecond=0)
+        filter_end = now_beijing  # 截止到当前时间
         
-        log.info(f"筛选昨天发布的文章: {yesterday_start.strftime('%Y-%m-%d')} (北京时间)")
+        log.info(f"筛选文章发布时间范围: {filter_start.strftime('%Y-%m-%d %H:%M')} 到 {filter_end.strftime('%Y-%m-%d %H:%M')} (北京时间)")
         
         filtered = []
         for article in articles:
@@ -100,18 +103,18 @@ class ArticleAggregator:
                         log.debug(f"无法解析时间格式: {publish_time_str}")
                         continue
                 
-                # 检查是否是昨天发布的
-                if yesterday_start <= publish_time <= yesterday_end:
+                # 检查是否在时间范围内（昨天23:00到现在）
+                if filter_start <= publish_time <= filter_end:
                     filtered.append(article)
-                    log.debug(f"✓ 昨天的文章: {article.get('title', 'Unknown')[:30]}... ({publish_time_str})")
+                    log.debug(f"✓ 符合条件的文章: {article.get('title', 'Unknown')[:30]}... ({publish_time_str})")
                 else:
-                    log.debug(f"✗ 非昨天的文章: {article.get('title', 'Unknown')[:30]}... ({publish_time_str})")
+                    log.debug(f"✗ 不符合条件的文章: {article.get('title', 'Unknown')[:30]}... ({publish_time_str})")
                     
             except Exception as e:
                 log.error(f"过滤文章时出错: {e}")
                 continue
         
-        log.info(f"过滤完成: {len(articles)} 篇文章 -> {len(filtered)} 篇昨天发布的文章")
+        log.info(f"过滤完成: {len(articles)} 篇文章 -> {len(filtered)} 篇符合条件的文章")
         return filtered
     
     def collect_today_articles(self) -> List[Dict[str, Any]]:
@@ -170,7 +173,7 @@ class ArticleAggregator:
         return all_articles
     
     def aggregate_and_upload(self) -> bool:
-        """聚合昨天发布的文章并上传到S3.
+        """聚合当天发布的文章并上传到S3.
         
         Returns:
             True if successful, False otherwise
@@ -183,15 +186,15 @@ class ArticleAggregator:
                 log.warning("没有今天抓取的文章")
                 return False
             
-            # 过滤出昨天发布的文章
-            yesterday_articles = self.filter_yesterday_articles(all_articles)
+            # 过滤出当天发布的文章
+            today_articles = self.filter_today_articles(all_articles)
             
-            if not yesterday_articles:
-                log.warning("没有找到昨天发布的文章")
+            if not today_articles:
+                log.warning("没有找到当天发布的文章")
                 return False
             
             # 按发布时间排序（最新的在前）
-            yesterday_articles.sort(
+            today_articles.sort(
                 key=lambda x: x.get('publish_time', ''),
                 reverse=True
             )
@@ -199,31 +202,31 @@ class ArticleAggregator:
             # 按公众号分组统计
             from collections import defaultdict
             account_stats = defaultdict(int)
-            for article in yesterday_articles:
+            for article in today_articles:
                 account_id = article.get('account_id', 'unknown')
                 account_stats[account_id] += 1
             
-            log.info(f"各公众号昨天发布的文章数: {dict(account_stats)}")
+            log.info(f"各公众号当天发布的文章数: {dict(account_stats)}")
             
             # 准备聚合数据
             from datetime import timezone
             beijing_tz = timezone(timedelta(hours=8))
             now_beijing = datetime.now(beijing_tz)
-            yesterday_date = (now_beijing - timedelta(days=1)).strftime('%Y-%m-%d')
+            today_date = now_beijing.strftime('%Y-%m-%d')
             
             aggregated_data = {
                 'aggregated_at': now_beijing.isoformat(),
-                'date': yesterday_date,  # 昨天的日期
+                'date': today_date,  # 当天的日期
                 'timezone': 'Asia/Shanghai',
-                'total_articles': len(yesterday_articles),
+                'total_articles': len(today_articles),
                 'accounts_count': len(account_stats),
                 'account_stats': dict(account_stats),
-                'articles': yesterday_articles
+                'articles': today_articles
             }
             
-            # 生成文件名（使用昨天的日期）
-            yesterday_str = (now_beijing - timedelta(days=1)).strftime('%Y%m%d')
-            filename = f"daily_articles_{yesterday_str}.json"
+            # 生成文件名（使用当天的日期）
+            today_str = now_beijing.strftime('%Y%m%d')
+            filename = f"daily_articles_{today_str}.json"
             
             # 保存到本地
             local_path = self.output_dir / filename
@@ -231,7 +234,7 @@ class ArticleAggregator:
                 json.dump(aggregated_data, f, ensure_ascii=False, indent=2)
             
             log.info(f"✓ 聚合数据已保存到本地: {local_path}")
-            log.info(f"✓ 昨天({yesterday_date})共 {len(yesterday_articles)} 篇文章，来自 {len(account_stats)} 个公众号")
+            log.info(f"✓ 当天({today_date})共 {len(today_articles)} 篇文章，来自 {len(account_stats)} 个公众号")
             
             # 上传到S3
             if self.s3_client:
