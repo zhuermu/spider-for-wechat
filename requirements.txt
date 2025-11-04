@@ -1,0 +1,42 @@
+# WeChat Article Scraper Dependencies
+
+# Configuration management
+PyYAML>=6.0
+
+# HTTP client
+requests>=2.31.0
+
+# HTML parsing
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+
+# Windows UI automation
+pywinauto>=0.6.8
+pyautogui>=0.9.54
+psutil>=5.9.0
+pyperclip>=1.8.2
+
+# Web automation
+selenium>=4.15.0
+
+# Logging
+loguru>=0.7.0
+
+# AI vision (optional)
+anthropic>=0.25.0
+
+# MITM proxy for traffic interception
+mitmproxy>=10.1.0
+
+# Network packet interception (Windows kernel-level)
+pydivert>=2.1.0
+
+# Scheduling
+schedule>=1.2.0
+
+# AWS S3
+boto3>=1.28.0
+
+# Testing
+pytest>=7.4.0
+pytest-mock>=3.12.0

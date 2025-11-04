@@ -1,0 +1,68 @@
+# WeChat Article Scraper Configuration Template
+# Copy this file to config.yaml and customize as needed
+
+# Input URLs (can also be provided via command line)
+# 格式: 在URL上方添加注释说明公众号名称
+input_urls:
+  # 示例：机器之心
+  - "https://mp.weixin.qq.com/mp/profile_ext?action=home&__biz=MzA3MzI4MjgzMw==#wechat_redirect"
+  
+  # 添加更多公众号URL
+  # - "https://mp.weixin.qq.com/mp/profile_ext?action=home&__biz=..."
+
+# WeChat client settings
+wechat:
+  window_title: "微信"
+  file_transfer_name: "文件传输助手"
+
+# Proxy settings
+proxy:
+  type: "transparent"  # Options: transparent (recommended), mitmproxy, fiddler
+  port: 8080
+  mitmproxy_path: "D:\\Program Files\\mitmproxy\\bin"  # Path to mitmproxy bin directory
+  target_process: "WeChatAppEx.exe"  # Target process for transparent proxy
+  capture_filter: "mp.weixin.qq.com"
+
+# Legacy Fiddler settings (deprecated, use proxy.type: "fiddler" instead)
+fiddler:
+  proxy_port: 8888
+  capture_filter: "mp.weixin.qq.com"
+
+# HTTP scraper settings
+scraper:
+  timeout: 30  # Request timeout in seconds
+  max_retries: 3  # Maximum retry attempts
+  retry_delay: 2  # Delay between retries in seconds
+  user_agent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"
+
+# AI vision recognition (optional)
+ai_vision:
+  enabled: false  # Set to true to enable AI vision
+  model: "claude-sonnet-4.5"
+  # API key should be set via AI_API_KEY environment variable
+  # api_key: "${AI_API_KEY}"
+
+# Output settings
+output:
+  format: "json"  # Options: json, csv
+  path: "./output/articles.json"
+  filter_days: 1  # Filter articles from the last N days (只抓取最近N天的文章)
+
+# S3 settings (for scheduled uploads)
+s3:
+  bucket: "your-s3-bucket-name"  # S3 bucket name
+  prefix: "articles/"  # S3 key prefix
+  region: "us-east-1"  # AWS region
+  # AWS credentials (optional, can also use environment variables or ~/.aws/credentials)
+  # aws_access_key_id: "your_access_key_here"
+  # aws_secret_access_key: "your_secret_key_here"
+
+# Scheduler settings
+scheduler:
+  enabled: true  # Enable scheduled tasks
+  time: "00:00"  # Daily execution time (HH:MM format, 00:00 = midnight)
+
+# Logging settings
+logging:
+  level: "INFO"  # Options: DEBUG, INFO, WARNING, ERROR, CRITICAL
+  file: "./logs/scraper.log"
