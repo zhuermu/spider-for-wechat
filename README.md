@@ -1,118 +1,110 @@
-# 微信公众号文章抓取工具
+# WeChat Article Scraper
 
-基于 mitmproxy 的微信公众号历史文章自动提取工具，支持手动抓取和定时任务两种模式。
+A mitmproxy-based tool for extracting WeChat public account article metadata from the desktop client. Supports both manual scraping and scheduled automation.
 
-## 功能
+## Features
 
-- 🔍 **手动抓取** - 实时拦截微信访问公众号历史文章页面
-- ⏰ **定时任务** - 每天自动执行，抓取多个公众号
-- 🕒 **时间过滤** - 只保留最近N天内发布的文章
-- ☁️ **S3上传** - 整合多个公众号并上传到AWS S3
-- 📊 **智能解析** - 支持单图文和多图文消息
+- 🔍 **Real-time Extraction** - Intercepts WeChat traffic to extract article metadata
+- ⏰ **Scheduled Tasks** - Daily automated scraping of multiple accounts  
+- 🕒 **Time Filtering** - Filter articles by publication date (recent N days)
+- ☁️ **S3 Integration** - Automatic upload to AWS S3 with aggregation
+- 📊 **Smart Parsing** - Handles both single and multi-article messages
+- 🪟 **Windows Native** - UI automation for WeChat desktop client
 
-## 快速开始
+## Quick Start
 
-### 前置要求
+### Prerequisites
 
 - Python 3.7+
-- 微信桌面版（Windows）
-- 管理员权限（透明代理需要）
+- WeChat Desktop (Windows)
+- Administrator privileges (for transparent proxy)
 
-### 安装
+### Installation
 
 ```bash
+# Clone and install dependencies
+git clone <repository-url>
+cd spider-wechat
 pip install -r requirements.txt
+
+# Copy configuration template
+copy config.yaml.template config.yaml
 ```
 
-## 使用方式
+## Usage
 
-### 方式1：手动抓取（实时）
+### Method 1: Manual Scraping (Real-time)
 
-适合临时抓取某个公众号的场景。
+For ad-hoc scraping of specific WeChat accounts:
 
 ```bash
-# 1. 启动解析器
+# Start the parser
 start_wechat_parser.bat
 
-# 2. 在微信中操作
-# - 找到公众号历史文章链接
-# - 发送到"文件传输助手"
-# - 点击链接打开
+# In WeChat:
+# 1. Find the public account's article history link
+# 2. Send to "File Transfer Assistant" 
+# 3. Click the link to open
 
-# 3. 查看结果
+# Check results
 dir output\articles_*.json
 ```
 
-### 方式2：定时任务（自动）
+### Method 2: Scheduled Tasks (Automated)
 
-适合每天定时收集多个公众号的场景。
+For daily automated collection from multiple accounts:
 
 ```bash
-# 1. 配置AWS凭证（四种方式任选其一）
+# 1. Configure AWS credentials (choose one method)
 
-# 方式A：在config.yaml中配置（推荐）
-# 编辑 config.yaml，添加：
-# s3:
-#   aws_access_key_id: "your_key"
-#   aws_secret_access_key: "your_secret"
+# Option A: config.yaml (recommended)
+s3:
+  aws_access_key_id: "your_key"
+  aws_secret_access_key: "your_secret"
 
-# 方式B：使用配置工具
-python setup_aws_config.py
-
-# 方式C：使用环境变量（PowerShell）
+# Option B: Environment variables
 $env:AWS_ACCESS_KEY_ID = "your_key"
 $env:AWS_SECRET_ACCESS_KEY = "your_secret"
 
-# 方式D：使用AWS CLI
+# Option C: AWS CLI
 aws configure
 
-# 2. 编辑 config.yaml
+# 2. Edit config.yaml with your URLs
 input_urls:
   - "https://mp.weixin.qq.com/mp/profile_ext?action=home&__biz=..."
-  - "https://mp.weixin.qq.com/mp/profile_ext?action=home&__biz=..."
 
-output:
-  filter_days: 1  # 只抓取最近1天
-
-s3:
-  bucket: "your-bucket-name"
-
-scheduler:
-  time: "00:00"  # 每天晚上12点
-
-# 3. 测试运行
+# 3. Test run
 python scheduled_scraper.py --run-once
 
-# 4. 启动定时任务
+# 4. Start scheduler
 start_scheduled_scraper.bat
 ```
 
-## 配置文件
+## Configuration
 
-`config.yaml` 主要配置项：
+Key settings in `config.yaml`:
 
 ```yaml
-# 公众号URL列表
+# WeChat account URLs
 input_urls:
-  - "公众号1的历史文章URL"
-  - "公众号2的历史文章URL"
+  - "https://mp.weixin.qq.com/mp/profile_ext?action=home&__biz=..."
 
-# 输出设置
+# Output settings  
 output:
-  filter_days: 1  # 只保留最近N天的文章
-
-# S3设置（定时任务用）
+  filter_days: 1        # Keep articles from last N days
+  
+# S3 settings (for scheduled tasks)
 s3:
   bucket: "your-bucket-name"
   prefix: "articles/"
-
-# 调度器设置
+  
+# Scheduler settings
 scheduler:
   enabled: true
-  time: "00:00"  # 执行时间（HH:MM格式）
+  time: "00:00"         # Execution time (HH:MM format)
 ```
 
-## 输出格式
+## Output Format
 
 ```json
 {
@@ -121,116 +113,123 @@ scheduler:
   "article_count": 10,
   "articles": [
     {
-      "title": "文章标题",
+      "title": "Article Title",
       "url": "https://mp.weixin.qq.com/s?__biz=...",
       "publish_time": "2025-11-03 10:30:00",
-      "digest": "文章摘要",
-      "cover": "封面图片URL",
-      "author": "作者名"
+      "digest": "Article summary",
+      "cover": "Cover image URL",
+      "author": "Author name"
     }
   ]
 }
 ```
 
-## 常用命令
+## Commands
 
-### 手动抓取
+### Manual Scraping
 
 ```bash
-# 启动解析器
+# Start parser (recommended)
 start_wechat_parser.bat
 
-# 或使用Python
+# Alternative: Python script
 python run_wechat_parser.py
 
-# 直接运行mitmproxy
+# Direct mitmproxy
 mitmdump --mode local:WeChatAppEx.exe -s src/addons/wechat_article_parser.py
 ```
 
-### 定时任务
+### Scheduled Tasks
 
 ```bash
-# 立即执行一次（测试）
+# Test run (execute once)
 python scheduled_scraper.py --run-once
 
-# 自定义执行时间
+# Custom execution time
 python scheduled_scraper.py --time "08:00"
 
-# 查看日志
+# View logs
 type logs\scraper.log
 ```
 
-## 项目结构
+## Project Structure
 
 ```
 spider-wechat/
 ├── src/
-│   ├── addons/
-│   │   └── wechat_article_parser.py      # mitmproxy文章解析器
-│   ├── services/
-│   │   ├── scheduler.py                  # 定时任务调度器
-│   │   ├── article_aggregator.py         # 文章聚合和S3上传
-│   │   └── wechat_controller.py          # 微信客户端控制
-│   └── utils/
-│       ├── logger.py                     # 日志工具
-│       └── config_loader.py              # 配置加载器
-├── output/                               # 输出目录
-│   ├── articles_*.json                   # 原始抓取数据
-│   └── aggregated_articles_*.json        # 聚合数据（定时任务）
-├── config.yaml                           # 配置文件
-├── requirements.txt                      # Python依赖
-├── start_wechat_parser.bat              # 手动抓取启动脚本
-├── start_scheduled_scraper.bat          # 定时任务启动脚本
-└── README.md                            # 本文件
+│   ├── addons/                          # mitmproxy addons
+│   │   └── wechat_article_parser.py     # Article parser addon
+│   ├── services/                        # Business logic
+│   │   ├── scheduler.py                 # Task scheduler
+│   │   ├── article_aggregator.py        # Article aggregation & S3 upload
+│   │   └── wechat_controller.py         # WeChat client automation
+│   ├── models/                          # Data models
+│   │   ├── article.py                   # Article dataclass
+│   │   ├── config.py                    # Configuration model
+│   │   └── execution_result.py          # Execution result model
+│   └── utils/                           # Utilities
+│       ├── logger.py                    # Logging setup
+│       ├── config_loader.py             # Configuration loader
+│       ├── url_validator.py             # URL validation
+│       └── url_manager.py               # URL management
+├── output/                              # Output directory
+│   ├── articles_*.json                  # Raw scraped data
+│   └── aggregated_articles_*.json       # Aggregated data (scheduled)
+├── config.yaml                          # Configuration file
+├── requirements.txt                     # Python dependencies
+├── start_wechat_parser.bat             # Manual scraping launcher
+├── start_scheduled_scraper.bat         # Scheduled task launcher
+└── README.md                           # This file
 ```
 
-## 常见问题
+## Troubleshooting
 
-**Q: 没有拦截到数据？**  
-A: 确认mitmproxy正常运行，在微信内置浏览器中打开公众号链接
+**Q: No data intercepted?**  
+A: Ensure mitmproxy is running and open WeChat links in the built-in browser
 
-**Q: 如何修改定时任务执行时间？**  
-A: 编辑 `config.yaml` 中的 `scheduler.time` 或使用 `--time` 参数
+**Q: How to change scheduled execution time?**  
+A: Edit `scheduler.time` in `config.yaml` or use `--time` parameter
 
-**Q: 如何修改文章过滤天数？**  
-A: 编辑 `config.yaml` 中的 `output.filter_days`
+**Q: How to modify article filter days?**  
+A: Edit `output.filter_days` in `config.yaml`
 
-**Q: S3上传失败怎么办？**  
-A: 检查AWS凭证配置，即使上传失败数据也会保存到本地
+**Q: S3 upload failed?**  
+A: Check AWS credentials configuration. Data is saved locally even if upload fails
 
-**Q: 微信客户端未运行？**  
-A: 定时任务会自动重试5次，每次等待10秒
+**Q: WeChat client not running?**  
+A: Scheduled tasks will retry 5 times with 10-second intervals
 
-## 工作原理
+## How It Works
 
-### 手动抓取流程
-
+### Manual Scraping Flow
 ```
-微信客户端 → mitmproxy拦截 → 解析文章数据 → 保存JSON
-```
-
-### 定时任务流程
-
-```
-定时触发 → 检查微信 → 打开公众号 → 抓取文章 
-→ 时间过滤 → 整合数据 → 保存本地 + 上传S3
+WeChat Client → mitmproxy Intercept → Parse Article Data → Save JSON
 ```
 
-## 技术栈
+### Scheduled Task Flow  
+```
+Timer Trigger → Check WeChat → Open Account → Scrape Articles 
+→ Time Filter → Aggregate Data → Save Local + Upload S3
+```
 
-- **mitmproxy** - HTTPS流量拦截
-- **pywinauto** - Windows UI自动化
-- **schedule** - 定时任务调度
-- **boto3** - AWS S3客户端
-- **loguru** - 日志记录
+## Technology Stack
 
-## 注意事项
+- **mitmproxy** (10.1.0+) - HTTPS traffic interception and addon system
+- **pywinauto** (0.6.8+) - Windows UI automation  
+- **pyautogui** (0.9.54+) - Mouse/keyboard automation
+- **psutil** (5.9.0+) - Process detection
+- **loguru** (0.7.0+) - Structured logging
+- **schedule** (1.2.0+) - Cron-like job scheduling
+- **boto3** (1.28.0+) - AWS S3 client
+- **PyYAML** (6.0+) - Configuration management
 
-1. **微信客户端必须运行** - 定时任务执行时需要微信在线
-2. **mitmproxy必须运行** - 使用透明代理模式拦截流量
-3. **需要管理员权限** - 透明代理需要
-4. **网络连接** - 需要稳定的网络连接
+## Requirements
 
-## 许可证
+1. **WeChat Desktop Client** - Must be running during scheduled tasks
+2. **mitmproxy Running** - Uses transparent proxy mode for traffic interception  
+3. **Administrator Privileges** - Required for transparent proxy
+4. **Stable Network** - Needed for reliable operation
+
+## License
 
 MIT License

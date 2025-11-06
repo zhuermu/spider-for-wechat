@@ -3,7 +3,7 @@
 import time
 import random
 import schedule
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from typing import List
 
 from src.utils.logger import get_logger
@@ -44,8 +44,12 @@ class WeChatScheduler:
             True if successful, False otherwise
         """
         try:
+            # 使用中国时区 (UTC+8)
+            china_tz = timezone(timedelta(hours=8))
+            current_time = datetime.now(china_tz)
+            
             log.info("=" * 80)
-            log.info(f"开始执行定时任务 - {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
+            log.info(f"开始执行定时任务 - {current_time.strftime('%Y-%m-%d %H:%M:%S %Z')}")
             log.info("=" * 80)
             
             # 确保微信已准备好

@@ -129,8 +129,10 @@ class ArticleAggregator:
             log.warning(f"输出目录不存在: {self.output_dir}")
             return all_articles
         
-        # 今天的日期
-        today_str = datetime.now().strftime('%Y%m%d')
+        # 今天的日期（使用中国时区 UTC+8）
+        from datetime import timezone, timedelta
+        china_tz = timezone(timedelta(hours=8))
+        today_str = datetime.now(china_tz).strftime('%Y%m%d')
         
         # 查找今天的文章文件：articles_*_YYYYMMDD.json
         pattern = f"articles_*_{today_str}.json"

@@ -1,42 +1,32 @@
 # WeChat Article Scraper Dependencies
 
-# Configuration management
-PyYAML>=6.0
+# Core Dependencies
+mitmproxy>=10.1.0              # HTTPS traffic interception and addon system
+PyYAML>=6.0                    # Configuration management
+loguru>=0.7.0                  # Structured logging
+requests>=2.31.0               # HTTP client
 
-# HTTP client
-requests>=2.31.0
+# Windows UI Automation
+pywinauto>=0.6.8               # Windows UI automation
+pyautogui>=0.9.54              # Mouse/keyboard automation  
+psutil>=5.9.0                  # Process detection
+pyperclip>=1.8.2               # Clipboard operations
 
-# HTML parsing
-beautifulsoup4>=4.12.0
-lxml>=4.9.0
+# HTML/XML Parsing
+beautifulsoup4>=4.12.0         # HTML parsing
+lxml>=4.9.0                    # XML/HTML parser
 
-# Windows UI automation
-pywinauto>=0.6.8
-pyautogui>=0.9.54
-psutil>=5.9.0
-pyperclip>=1.8.2
+# Task Scheduling
+schedule>=1.2.0                # Cron-like job scheduling
 
-# Web automation
-selenium>=4.15.0
+# AWS Integration
+boto3>=1.28.0                  # AWS S3 client
 
-# Logging
-loguru>=0.7.0
+# Optional Dependencies
+selenium>=4.15.0               # Web automation (if needed)
+anthropic>=0.25.0              # AI vision (optional)
+pydivert>=2.1.0                # Network packet interception (Windows kernel-level)
 
-# AI vision (optional)
-anthropic>=0.25.0
-
-# MITM proxy for traffic interception
-mitmproxy>=10.1.0
-
-# Network packet interception (Windows kernel-level)
-pydivert>=2.1.0
-
-# Scheduling
-schedule>=1.2.0
-
-# AWS S3
-boto3>=1.28.0
-
-# Testing
-pytest>=7.4.0
-pytest-mock>=3.12.0
+# Development & Testing
+pytest>=7.4.0                 # Testing framework
+pytest-mock>=3.12.0           # Mock objects for testing

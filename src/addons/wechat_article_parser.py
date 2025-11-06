@@ -10,7 +10,7 @@ Usage:
 import json
 import re
 import html
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from typing import List, Dict, Any, Optional
 from mitmproxy import http, ctx
@@ -171,7 +171,10 @@ class WeChatArticleParser:
         except json.JSONDecodeError as e:
             ctx.log.error(f"Failed to decode msgList JSON: {e}")
             # Try to save the problematic JSON for debugging
-            debug_file = self.output_dir / f"debug_json_{datetime.now().strftime('%Y%m%d_%H%M%S')}.txt"
+            # 使用中国时区 (UTC+8)
+            china_tz = timezone(timedelta(hours=8))
+            now_china = datetime.now(china_tz)
+            debug_file = self.output_dir / f"debug_json_{now_china.strftime('%Y%m%d_%H%M%S')}.txt"
             debug_file.write_text(encoded_json if encoded_json else "No JSON found")
             ctx.log.info(f"Saved debug JSON to: {debug_file}")
             return None
@@ -214,7 +217,9 @@ class WeChatArticleParser:
             
             if publish_timestamp:
                 try:
-                    publish_time = datetime.fromtimestamp(int(publish_timestamp))
+                    # 将时间戳转换为中国时区时间 (UTC+8)
+                    china_tz = timezone(timedelta(hours=8))
+                    publish_time = datetime.fromtimestamp(int(publish_timestamp), tz=china_tz)
                     publish_time_str = publish_time.strftime('%Y-%m-%d %H:%M:%S')
                 except:
                     publish_time_str = str(publish_timestamp)
@@ -256,13 +261,15 @@ class WeChatArticleParser:
             biz_match = re.search(r'__biz=([^&#]+)', source_url)
             account_id = biz_match.group(1) if biz_match else 'unknown'
             
-            # Use date only (YYYYMMDD) to overwrite same-day files
-            date_str = datetime.now().strftime('%Y%m%d')
+            # Use China timezone for file naming and timestamps (UTC+8)
+            china_tz = timezone(timedelta(hours=8))
+            now_china = datetime.now(china_tz)
+            date_str = now_china.strftime('%Y%m%d')
             output_file = self.output_dir / f"articles_{account_id}_{date_str}.json"
             
             data = {
                 'source_url': source_url,
-                'extracted_at': datetime.now().isoformat(),
+                'extracted_at': now_china.isoformat(),
                 'article_count': len(articles),
                 'articles': articles
             }

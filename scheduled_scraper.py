@@ -44,7 +44,7 @@ def main():
     parser.add_argument(
         '--time',
         type=str,
-        default='00:00',
+        default='08:00',
         help='每天执行时间，格式为 HH:MM (默认: 00:00 即晚上12点)'
     )
     

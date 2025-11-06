@@ -42,12 +42,14 @@ def main():
     print("=" * 70)
     print()
     
-    # Build command
+    # Build command with SSL options
     cmd = [
         "mitmdump",
         "--mode", "local:WeChatAppEx.exe",
         "-s", str(addon_path),
-        "--set", "console_eventlog_verbosity=info"
+        "--set", "console_eventlog_verbosity=info",
+        "--set", "ssl_insecure=true",  # Ignore SSL certificate errors
+        "--set", "upstream_cert=false"  # Don't verify upstream certificates
     ]
     
     try:
